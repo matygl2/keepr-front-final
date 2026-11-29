@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import MapView, { Callout, Marker, PROVIDER_DEFAULT, Region } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SwipeZone } from '../../components/SwipeTabs';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import {
   CATEGORY_COLOR,
@@ -99,14 +100,16 @@ export default function MapScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Service & Warranty Map</Text>
-        {permissionDenied && (
-          <Text style={styles.permissionNote}>
-            Location permission not granted — showing Buenos Aires by default.
-          </Text>
-        )}
-      </View>
+      <SwipeZone routeName="map">
+        <View style={styles.header}>
+          <Text style={styles.title}>Service & Warranty Map</Text>
+          {permissionDenied && (
+            <Text style={styles.permissionNote}>
+              Location permission not granted — showing Buenos Aires by default.
+            </Text>
+          )}
+        </View>
+      </SwipeZone>
 
       <ScrollView
         horizontal

@@ -88,7 +88,7 @@ const SECTIONS: Section[] = [
       {
         question: 'How do I move between tabs faster?',
         answer:
-          'Swipe left or right on Home or Profile to jump between them. You can always tap the tab bar too.',
+          'Swipe left or right to move between Home, Products, Map and Profile. On Map, swipe from the title at the top of the screen. You can always tap the tab bar too.',
       },
     ],
   },
