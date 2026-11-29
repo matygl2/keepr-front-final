@@ -1,36 +1,25 @@
-// Deslizar a la izquierda o a la derecha para cambiar de pestaña.
-// Quedan afuera Products (sus categorías y filas ya se deslizan de costado),
-// Map (el dedo mueve el mapa) y Scan (abre la cámara).
+// Deslizar a la izquierda o a la derecha para cambiar de pestaña, en el orden de la barra
+// y sin pasar por Scan. El orden y las pantallas donde el gesto vale entero están en
+// utils/tabOrder.ts.
 import { useRouter, type Href } from 'expo-router';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Directions, Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-worklets';
-
-export const SWIPE_ORDER = ['index', 'profile'];
-
-export function getNextTab(current: string, step: 1 | -1): string | null {
-  const index = SWIPE_ORDER.indexOf(current);
-  if (index === -1) return null;
-  return SWIPE_ORDER[index + step] ?? null;
-}
-
-function tabHref(routeName: string): Href {
-  return (routeName === 'index' ? '/' : `/${routeName}`) as Href;
-}
+import { FULL_SCREEN_SWIPE, getNextTab, tabPath } from '../utils/tabOrder';
 
 interface Props {
   routeName: string;
   children: React.ReactNode;
 }
 
-export default function SwipeTabs({ routeName, children }: Props) {
+function useTabSwipe(routeName: string) {
   const router = useRouter();
 
-  const swipe = useMemo(() => {
+  return useMemo(() => {
     const go = (step: 1 | -1) => {
       const next = getNextTab(routeName, step);
-      if (next) router.navigate(tabHref(next));
+      if (next) router.navigate(tabPath(next) as Href);
     };
 
     const toNext = Gesture.Fling()
@@ -47,8 +36,14 @@ export default function SwipeTabs({ routeName, children }: Props) {
 
     return Gesture.Race(toNext, toPrevious);
   }, [routeName, router]);
+}
 
-  if (!SWIPE_ORDER.includes(routeName)) {
+// Envuelve una pestaña entera. Solo actúa en las de FULL_SCREEN_SWIPE (Home y Profile);
+// el resto pasa sin cambios.
+export default function SwipeTabs({ routeName, children }: Props) {
+  const swipe = useTabSwipe(routeName);
+
+  if (!FULL_SCREEN_SWIPE.includes(routeName)) {
     return <>{children}</>;
   }
 
@@ -57,6 +52,19 @@ export default function SwipeTabs({ routeName, children }: Props) {
       <View style={styles.fill} collapsable={false}>
         {children}
       </View>
+    </GestureDetector>
+  );
+}
+
+// Envuelve solo una parte de la pantalla: la cabecera de Map. Ahí el resto del contenido ya
+// usa gestos horizontales y un deslizamiento rápido sobre el mapa cambiaría de pestaña sin
+// querer, así que el gesto vale únicamente sobre esta zona.
+export function SwipeZone({ routeName, children }: Props) {
+  const swipe = useTabSwipe(routeName);
+
+  return (
+    <GestureDetector gesture={swipe}>
+      <View collapsable={false}>{children}</View>
     </GestureDetector>
   );
 }
